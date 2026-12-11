@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kevin Account Recovery</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      background: #080d18;
+      color: #eaf4ff;
+      font-family: Arial, sans-serif;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+    }
+    main {
+      background: #121c2d;
+      padding: 28px;
+      border-radius: 18px;
+      width: min(340px, 85vw);
+      text-align: center;
+    }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
+      border-radius: 8px;
+    }
+    button {
+      background: #00baff;
+      border: 0;
+      font-weight: bold;
+    }
+    #status { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>KEVIN</h1>
+  <p>Secure Password Recovery</p>
+
+  <form id="resetForm">
+    <input id="password" type="password"
+           placeholder="New password" minlength="12" required>
+    <input id="confirm" type="password"
+           placeholder="Confirm password" minlength="12" required>
+    <button type="submit">Update Password</button>
+  </form>
+
+  <p id="status">Open this page using your Supabase recovery link.</p>
+</main>
+
+<script>
+  const SUPABASE_URL = "https://vpdgaglwqdmyktrpkxir.supabase.co";
+  const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
+  const client = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+      auth: {
+        detectSessionInUrl: true,
+        persistSession: false
+      }
+    }
+  );
+
+  const status = document.getElementById("status");
+
+  document.getElementById("resetForm").addEventListener("submit",
+    async (event) => {
+      event.preventDefault();
+
+      const password = document.getElementById("password").value;
+      const confirm = document.getElementById("confirm").value;
+
+      if (password !== confirm) {
+        status.textContent = "Passwords do not match.";
+        return;
+      }
+
+      const { data, error: sessionError } =
+        await client.auth.getSession();
+
+      if (sessionError || !data.session) {
+        status.textContent =
+          "Recovery session missing or expired. Request a new link.";
+        return;
+      }
+
+      const { error } = await client.auth.updateUser({ password });
+
+      if (error) {
+        status.textContent = error.message;
+      } else {
+        status.textContent =
+          "Password updated successfully. You can return to Kevin.";
+      }
+    }
+  );
+</script>
+</body>
+</html>
